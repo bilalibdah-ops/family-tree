@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة دار الشيخ المباركة</title>
+    <!-- الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- مكتبات التصميم والتفاعل -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-gold: #c5a059;
+            --deep-green: #1e4d2b;
+            --soft-beige: #f9f7f2;
+            --male-blue: #e0f2fe;
+            --female-pink: #fce7f3;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--soft-beige);
+            color: #333;
+            scroll-behavior: smooth;
+        }
+        .quran-font { font-family: 'Amiri', serif; }
+        .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+        .transition-smooth { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .bg-pattern {
+            background-image: url("https://www.transparenttextures.com/patterns/arabesque.png");
+            opacity: 0.05;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        [x-cloak] { display: none !important; }
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body x-data="familyTree()" x-init="init()">
+
+    <div class="relative min-h-screen">
+        <div class="bg-pattern"></div>
+
+        <!-- Header -->
+        <header class="relative pt-12 pb-8 text-center px-4">
+            <div class="inline-block p-2 mb-4 rounded-full bg-white/50 backdrop-blur-sm border border-gold-200">
+                <i class="fas fa-tree text-4xl text-green-800"></i>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-green-900 mb-2 drop-shadow-sm">شجرة دار الشيخ المباركة</h1>
+            <p class="text-primary-gold text-lg font-semibold tracking-widest">إرثٌ طيبٌ وفرعٌ ثابت</p>
+        </header>
+
+        <!-- Main Content Section -->
+        <main class="max-w-7xl mx-auto px-4 pb-20 relative">
+
+            <!-- Navigation Bar / Search -->
+            <div class="sticky top-4 z-40 bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-lg mb-8 flex flex-wrap items-center justify-between gap-4 border border-white/20">
+                <div class="flex items-center gap-2">
+                    <button @click="view = 'home'" class="px-6 py-2 rounded-xl transition-smooth" :class="view === 'home' ? 'bg-green-800 text-white shadow-md' : 'hover:bg-green-50 text-green-800'">
+                        <i class="fas fa-home ml-2"></i> الرئيسة
+                    </button>
+                    <button @click="view = 'gregorian'" class="px-4 py-2 rounded-xl hover:bg-blue-50 text-blue-800 transition-smooth">
+                        <i class="fas fa-calendar-alt ml-2"></i> تقويم ميلادي
+                    </button>
+                    <button @click="view = 'hijri'" class="px-4 py-2 rounded-xl hover:bg-emerald-50 text-emerald-800 transition-smooth">
+                        <i class="fas fa-moon ml-2"></i> تقويم هجري
+                    </button>
+                </div>
+
+                <div class="relative flex-grow max-w-md">
+                    <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" x-model="searchQuery" placeholder="ابحث عن اسم، عائلة، أو تاريخ..." 
+                           class="w-full pr-12 pl-4 py-3 rounded-xl border-2 border-gray-100 focus:border-gold-500 outline-none transition-all">
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select x-model="genderFilter" class="bg-gray-50 px-4 py-3 rounded-xl outline-none border-2 border-gray-100">
+                        <option value="all">الكل</option>
+                        <option value="ذكر">ذكور</option>
+                        <option value="أنثى">إناث</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Home Page -->
+            <div x-show="view === 'home'" x-transition class="space-y-12">
+                
+                <!-- Parents Card (Founders) -->
+                <section class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-3xl overflow-hidden border-4 border-green-800/20 card-shadow relative">
+                        <div class="bg-green-900 py-4 text-center">
+                            <span class="text-white font-bold tracking-widest text-xl">الأصل والجذر</span>
+                        </div>
+                        <div class="p-8 flex flex-col items-center">
+                            <!-- Quran Verse -->
+                            <div class="bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 mb-8 w-full text-center">
+                                <p class="quran-font text-2xl md:text-3xl text-green-900 leading-relaxed">
+                                    «وَاخْفِضْ لَهُمَا جَنَاحَ الذُّلِّ مِنَ الرَّحْمَةِ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا»
+                                </p>
+                                <span class="block mt-2 text-sm text-green-700 opacity-70">[سورة الإسراء: 24]</span>
+                            </div>
+
+                            <!-- Founders Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                                <template x-for="person in founders" :key="person.id">
+                                    <div class="p-6 rounded-2xl border-2 border-gold-200 bg-gradient-to-br from-white to-gold-50/30 flex flex-col items-center text-center">
+                                        <div class="w-20 h-20 rounded-full bg-gold-500 flex items-center justify-center text-white text-3xl mb-4 shadow-lg">
+                                            <i :class="person.gender === 'ذكر' ? 'fas fa-crown' : 'fas fa-heart'"></i>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-green-900 mb-3" x-text="person.name"></h3>
+                                        <div class="space-y-1 text-sm text-gray-600">
+                                            <div class="flex items-center justify-center gap-2">
+                                                <i class="far fa-calendar-alt text-gold-600"></i>
+                                                <span>ميلادي: <span x-text="person.gregorianDate"></span></span>
+                                            </div>
+                                            <div class="flex items-center justify-center gap-2">
+                                                <i class="fas fa-moon text-emerald-600"></i>
+                                                <span>هجري: <span x-text="person.hijriDate"></span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Statistics Bar -->
+                <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="bg-white p-4 rounded-2xl text-center border-b-4 border-green-700 shadow-sm">
+                        <span class="block text-gray-500 text-sm mb-1">إجمالي العائلات</span>
+                        <span class="text-2xl font-black text-green-900" x-text="stats.families"></span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl text-center border-b-4 border-gold-500 shadow-sm">
+                        <span class="block text-gray-500 text-sm mb-1">إجمالي الأفراد</span>
+                        <span class="text-2xl font-black text-gold-600" x-text="stats.total"></span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl text-center border-b-4 border-blue-400 shadow-sm">
+                        <span class="block text-gray-500 text-sm mb-1">الذكور</span>
+                        <span class="text-2xl font-black text-blue-600" x-text="stats.males"></span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl text-center border-b-4 border-pink-400 shadow-sm">
+                        <span class="block text-gray-500 text-sm mb-1">الإناث</span>
+                        <span class="text-2xl font-black text-pink-600" x-text="stats.females"></span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl text-center border-b-4 border-orange-400 shadow-sm">
+                        <span class="block text-gray-500 text-sm mb-1">أسماء متكررة</span>
+                        <span class="text-2xl font-black text-orange-600" x-text="stats.duplicates"></span>
+                    </div>
+                </section>
+
+                <!-- Family Cards Grid -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-8 w-2 bg-green-800 rounded-full"></div>
+                        <h2 class="text-2xl font-bold text-green-900">فروع العائلة المباركة</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <template x-for="familyName in familyOrder" :key="familyName">
+                            <button @click="openFamily(familyName)" 
+                                    class="group relative bg-white p-8 rounded-3xl border-2 border-transparent hover:border-gold-500 transition-smooth text-center card-shadow overflow-hidden">
+                                <div class="absolute -right-4 -top-4 w-20 h-20 bg-gold-50 rounded-full group-hover:scale-150 transition-smooth opacity-50"></div>
+                                <div class="relative z-10">
+                                    <div class="w-16 h-16 mx-auto mb-4 bg-green-50 rounded-2xl flex items-center justify-center group-hover:bg-green-800 group-hover:text-white transition-smooth">
+                                        <i class="fas fa-users text-2xl"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-green-900 mb-2" x-text="familyName"></h3>
+                                    <p class="text-sm text-gray-500"><span x-text="getFamilyCount(familyName)"></span> أفراد</p>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Family Details Page -->
+            <div x-show="view === 'familyDetail'" x-transition x-cloak class="fade-in">
+                <div class="flex items-center justify-between mb-8">
+                    <button @click="view = 'home'" class="flex items-center gap-2 text-green-800 font-bold hover:gap-4 transition-all">
+                        <i class="fas fa-arrow-right"></i> العودة للرئيسة
+                    </button>
+                    <div class="text-center">
+                        <h2 class="text-3xl font-black text-green-900" x-text="selectedFamily"></h2>
+                        <span class="bg-gold-500 text-white text-xs px-3 py-1 rounded-full" x-text="filteredPeople.length + ' أفراد'"></span>
+                    </div>
+                    <div class="w-24"></div> <!-- Spacer -->
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <template x-for="person in filteredPeople" :key="person.id">
+                        <div class="p-6 rounded-2xl transition-smooth card-shadow relative overflow-hidden group"
+                             :style="person.gender === 'ذكر' ? 'background-color: var(--male-blue)' : 'background-color: var(--female-pink)'">
+                            
+                            <div x-show="person.isDuplicateName" class="absolute left-3 top-3 bg-white/60 backdrop-blur-sm text-[10px] px-2 py-0.5 rounded-full border border-black/5 font-bold">اسم متكرر</div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-white/50 flex items-center justify-center text-xl shrink-0">
+                                    <i :class="person.gender === 'ذكر' ? 'fas fa-user-tie text-blue-600' : 'fas fa-user-graduate text-pink-600'"></i>
+                                </div>
+                                <div class="space-y-3 w-full">
+                                    <h3 class="text-xl font-bold text-gray-800 leading-tight" x-text="person.name"></h3>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center gap-2 text-sm text-gray-700">
+                                            <i class="far fa-calendar-alt w-4 opacity-70"></i>
+                                            <span x-text="person.gregorianDate"></span>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-sm text-gray-700">
+                                            <i class="fas fa-moon w-4 opacity-70"></i>
+                                            <span x-text="person.hijriDate"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Birthdays Page (Gregorian) -->
+            <div x-show="view === 'gregorian'" x-transition x-cloak class="fade-in space-y-8">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-3xl font-black text-blue-900">تقويم المواليد الميلادي</h2>
+                    <button @click="view = 'hijri'" class="text-emerald-700 font-bold hover:underline">انتقل للتقويم الهجري <i class="fas fa-moon mr-2"></i></button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <template x-for="(month, index) in gregMonths" :key="index">
+                        <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 flex flex-col h-full">
+                            <div class="bg-blue-600 p-4 text-center relative">
+                                <i class="far fa-calendar absolute right-4 top-1/2 -translate-y-1/2 text-white/20 text-2xl"></i>
+                                <h3 class="text-white font-bold text-lg" x-text="month"></h3>
+                                <span class="text-blue-100 text-xs" x-text="getGregCount(index+1) + ' مواليد'"></span>
+                            </div>
+                            <div class="p-4 flex-grow space-y-3">
+                                <template x-for="p in getGregBirthdays(index+1)" :key="p.id">
+                                    <div class="p-2 rounded-lg bg-gray-50 border-r-4 hover:bg-white transition-colors text-sm" :class="p.gender === 'ذكر' ? 'border-blue-300' : 'border-pink-300'">
+                                        <div class="font-bold" x-text="p.name + (p.isDuplicateName ? ' ('+p.displayFamily+')' : '')"></div>
+                                        <div class="text-[11px] text-gray-500">
+                                            <span x-text="parseInt(p.gregorianDate.split('/')[0]) + ' ' + month + ' ' + p.gregorianDate.split('/')[2] + 'م'"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="getGregBirthdays(index+1).length === 0">
+                                    <p class="text-center text-gray-400 text-xs py-4">لا توجد مواليد في هذا الشهر</p>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Birthdays Page (Hijri) -->
+            <div x-show="view === 'hijri'" x-transition x-cloak class="fade-in space-y-8">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-3xl font-black text-emerald-900">تقويم المواليد الهجري</h2>
+                    <button @click="view = 'gregorian'" class="text-blue-700 font-bold hover:underline">انتقل للتقويم الميلادي <i class="fas fa-calendar mr-2"></i></button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <template x-for="(month, index) in hijriMonths" :key="index">
+                        <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 flex flex-col h-full">
+                            <div class="bg-emerald-700 p-4 text-center relative">
+                                <i class="fas fa-moon absolute right-4 top-1/2 -translate-y-1/2 text-white/20 text-2xl"></i>
+                                <h3 class="text-white font-bold text-lg" x-text="month"></h3>
+                                <span class="text-emerald-100 text-xs" x-text="getHijriCount(month) + ' مواليد'"></span>
+                            </div>
+                            <div class="p-4 flex-grow space-y-3">
+                                <template x-for="p in getHijriBirthdays(month)" :key="p.id">
+                                    <div class="p-2 rounded-lg bg-gray-50 border-r-4 hover:bg-white transition-colors text-sm" :class="p.gender === 'ذكر' ? 'border-emerald-300' : 'border-pink-300'">
+                                        <div class="font-bold" x-text="p.name + (p.isDuplicateName ? ' ('+p.displayFamily+')' : '')"></div>
+                                        <div class="text-[11px] text-gray-500" x-text="p.hijriDate"></div>
+                                    </div>
+                                </template>
+                                <template x-if="getHijriBirthdays(month).length === 0">
+                                    <p class="text-center text-gray-400 text-xs py-4">لا توجد مواليد في هذا الشهر</p>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="text-center py-10 bg-green-900 text-white/70 text-sm">
+            <p>© 2024 شجرة دار الشيخ المباركة - جمعت بكل حب</p>
+        </footer>
+    </div>
+
+    <script>
+        function familyTree() {
+            return {
+                view: 'home',
+                searchQuery: '',
+                genderFilter: 'all',
+                selectedFamily: '',
+                familyOrder: ['دار إقبال', 'دار زينب', 'دار بلال', 'دار براءة', 'دار توبة', 'دار سعود', 'دار جمان', 'دار عبد الله'],
+                gregMonths: ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
+                hijriMonths: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+                data: [
+                    // الوالدين وفرات
+                    { id: 1, name: "سيدي الشيخ عبد الرحمن 'أبو إقبال'", gender: "ذكر", displayFamily: "دار أبو إقبال", gregorianDate: "02/08/1949", hijriDate: "7 شوال 1368هـ", isDuplicateName: false, isFounder: true },
+                    { id: 2, name: "ماما نصرة 'أم إقبال'", gender: "أنثى", displayFamily: "دار أبو إقبال", gregorianDate: "26/10/1956", hijriDate: "21 ربيع الأول 1376هـ", isDuplicateName: false, isFounder: true },
+                    { id: 3, name: "فرات", gender: "أنثى", displayFamily: "دار أبو إقبال", gregorianDate: "24/02/2000", hijriDate: "18 ذو القعدة 1420هـ", isDuplicateName: false, isFounder: true },
+                    
+                    // دار إقبال
+                    { id: 4, name: "إقبال", gender: "أنثى", displayFamily: "دار إقبال", gregorianDate: "28/05/1976", hijriDate: "28 جمادى الأولى 1396هـ", isDuplicateName: false },
+                    { id: 5, name: "غادة", gender: "أنثى", displayFamily: "دار إقبال", gregorianDate: "02/09/1981", hijriDate: "3 ذو القعدة 1401هـ", isDuplicateName: false },
+                    { id: 6, name: "حسان", gender: "ذكر", displayFamily: "دار إقبال", gregorianDate: "18/05/2010", hijriDate: "4 جمادى الآخرة 1431هـ", isDuplicateName: false },
+                    { id: 7, name: "عبد الرحمن", gender: "ذكر", displayFamily: "دار إقبال", gregorianDate: "23/05/2005", hijriDate: "15 ربيع الآخر 1426هـ", isDuplicateName: true },
+                    { id: 8, name: "إيمان", gender: "أنثى", displayFamily: "دار إقبال", gregorianDate: "30/06/2007", hijriDate: "15 جمادى الآخرة 1428هـ", isDuplicateName: false },
+                    { id: 9, name: "سلمى", gender: "أنثى", displayFamily: "دار إقبال", gregorianDate: "13/07/2013", hijriDate: "5 رمضان 1434هـ", isDuplicateName: false },
+                    { id: 10, name: "محمد", gender: "ذكر", displayFamily: "دار إقبال", gregorianDate: "06/04/2016", hijriDate: "28 جمادى الآخرة 1437هـ", isDuplicateName: false },
+                    
+                    // دار زينب (ابو فؤاد سابقا)
+                    { id: 11, name: "زينب", gender: "أنثى", displayFamily: "دار زينب", gregorianDate: "01/05/1977", hijriDate: "12 جمادى الأولى 1397هـ", isDuplicateName: true },
+                    { id: 12, name: "عبد الرحمن", gender: "ذكر", displayFamily: "دار زينب", gregorianDate: "12/04/2004", hijriDate: "22 صفر 1425هـ", isDuplicateName: true },
+                    { id: 13, name: "فؤاد", gender: "ذكر", displayFamily: "دار زينب", gregorianDate: "08/05/2002", hijriDate: "25 صفر 1423هـ", isDuplicateName: false },
+                    { id: 14, name: "لجين", gender: "أنثى", displayFamily: "دار زينب", gregorianDate: "19/05/2001", hijriDate: "25 صفر 1422هـ", isDuplicateName: false },
+                    { id: 15, name: "عبد الله", gender: "ذكر", displayFamily: "دار زينب", gregorianDate: "12/07/2005", hijriDate: "6 جمادى الآخرة 1426هـ", isDuplicateName: true },
+
+                    // دار بلال
+                    { id: 16, name: "بلال", gender: "ذكر", displayFamily: "دار بلال", gregorianDate: "17/10/1978", hijriDate: "14 ذو القعدة 1398هـ", isDuplicateName: false },
+                    { id: 17, name: "نور", gender: "أنثى", displayFamily: "دار بلال", gregorianDate: "10/12/1999", hijriDate: "2 رمضان 1420هـ", isDuplicateName: false },
+                    { id: 18, name: "عمر", gender: "ذكر", displayFamily: "دار بلال", gregorianDate: "18/07/2013", hijriDate: "10 رمضان 1434هـ", isDuplicateName: false },
+                    { id: 19, name: "يوسف", gender: "ذكر", displayFamily: "دار بلال", gregorianDate: "31/07/2015", hijriDate: "15 شوال 1436هـ", isDuplicateName: false },
+
+                    // دار براءة (ابو عاصم سابقا)
+                    { id: 20, name: "براءة", gender: "أنثى", displayFamily: "دار براءة", gregorianDate: "24/04/1983", hijriDate: "10 رجب 1403هـ", isDuplicateName: true },
+                    { id: 21, name: "أحمد", gender: "ذكر", displayFamily: "دار براءة", gregorianDate: "08/07/1983", hijriDate: "27 رمضان 1403هـ", isDuplicateName: false },
+                    { id: 22, name: "أنس", gender: "ذكر", displayFamily: "دار براءة", gregorianDate: "26/05/2011", hijriDate: "23 جمادى الآخرة 1432هـ", isDuplicateName: false },
+                    { id: 23, name: "مقدام", gender: "ذكر", displayFamily: "دار براءة", gregorianDate: "05/07/2018", hijriDate: "21 شوال 1439هـ", isDuplicateName: false },
+                    { id: 24, name: "عاصم", gender: "ذكر", displayFamily: "دار براءة", gregorianDate: "15/08/2008", hijriDate: "14 شعبان 1429هـ", isDuplicateName: false },
+
+                    // دار توبة (ام اسامة سابقا)
+                    { id: 25, name: "توبة", gender: "أنثى", displayFamily: "دار توبة", gregorianDate: "03/08/1984", hijriDate: "5 ذو القعدة 1404هـ", isDuplicateName: false },
+                    { id: 26, name: "جوري", gender: "أنثى", displayFamily: "دار توبة", gregorianDate: "25/12/2013", hijriDate: "22 صفر 1435هـ", isDuplicateName: false },
+                    { id: 27, name: "أسامة", gender: "ذكر", displayFamily: "دار توبة", gregorianDate: "05/12/2017", hijriDate: "17 ربيع الأول 1439هـ", isDuplicateName: false },
+
+                    // دار سعود
+                    { id: 28, name: "سعود", gender: "ذكر", displayFamily: "دار سعود", gregorianDate: "27/06/1987", hijriDate: "1 ذو القعدة 1407هـ", isDuplicateName: false },
+                    { id: 29, name: "نهى", gender: "أنثى", displayFamily: "دار سعود", gregorianDate: "14/06/1991", hijriDate: "1 ذو الحجة 1411هـ", isDuplicateName: false },
+                    { id: 30, name: "رشاد", gender: "ذكر", displayFamily: "دار سعود", gregorianDate: "17/10/2013", hijriDate: "12 ذو الحجة 1434هـ", isDuplicateName: false },
+                    { id: 31, name: "إدريس", gender: "ذكر", displayFamily: "دار سعود", gregorianDate: "23/11/2015", hijriDate: "11 صفر 1437هـ", isDuplicateName: false },
+
+                    // دار جمان (الدكتور رياض سابقا)
+                    { id: 32, name: "جمان إبداح", gender: "أنثى", displayFamily: "دار جمان", gregorianDate: "04/03/1990", hijriDate: "6 شعبان 1410هـ", isDuplicateName: true },
+                    { id: 33, name: "بيريلا", gender: "أنثى", displayFamily: "دار جمان", gregorianDate: "12/02/2016", hijriDate: "3 جمادى الأولى 1437هـ", isDuplicateName: false },
+                    { id: 34, name: "دانة", gender: "أنثى", displayFamily: "دار جمان", gregorianDate: "08/04/2017", hijriDate: "11 رجب 1438هـ", isDuplicateName: false },
+                    { id: 35, name: "جمان القشي", gender: "أنثى", displayFamily: "دار جمان", gregorianDate: "27/08/2014", hijriDate: "1 ذو القعدة 1435هـ", isDuplicateName: true },
+
+                    // دار عبد الله
+                    { id: 36, name: "عبد الله", gender: "ذكر", displayFamily: "دار عبد الله", gregorianDate: "07/09/1991", hijriDate: "27 صفر 1412هـ", isDuplicateName: true },
+                    { id: 37, name: "براءة", gender: "أنثى", displayFamily: "دار عبد الله", gregorianDate: "16/10/1991", hijriDate: "7 ربيع الآخر 1412هـ", isDuplicateName: true },
+                    { id: 38, name: "عبيدة", gender: "أنثى", displayFamily: "دار عبد الله", gregorianDate: "26/04/2015", hijriDate: "7 رجب 1436هـ", isDuplicateName: false },
+                    { id: 39, name: "زينب", gender: "أنثى", displayFamily: "دار عبد الله", gregorianDate: "12/05/2022", hijriDate: "11 شوال 1443هـ", isDuplicateName: true },
+                    { id: 40, name: "جواد", gender: "ذكر", displayFamily: "دار عبد الله", gregorianDate: "05/09/2016", hijriDate: "4 ذو الحجة 1437هـ", isDuplicateName: false },
+                ],
+                stats: { families: 8, total: 0, males: 0, females: 0, duplicates: 0 },
+                
+                init() {
+                    this.calculateStats();
+                },
+
+                calculateStats() {
+                    this.stats.total = this.data.length;
+                    this.stats.males = this.data.filter(p => p.gender === 'ذكر').length;
+                    this.stats.females = this.data.filter(p => p.gender === 'أنثى').length;
+                    this.stats.duplicates = this.data.filter(p => p.isDuplicateName).length;
+                },
+
+                get founders() {
+                    return this.data.filter(p => p.isFounder);
+                },
+
+                getFamilyCount(name) {
+                    return this.data.filter(p => p.displayFamily === name).length;
+                },
+
+                openFamily(name) {
+                    this.selectedFamily = name;
+                    this.view = 'familyDetail';
+                },
+
+                get filteredPeople() {
+                    let results = this.data;
+                    if (this.view === 'familyDetail') {
+                        results = results.filter(p => p.displayFamily === this.selectedFamily);
+                    }
+                    if (this.genderFilter !== 'all') {
+                        results = results.filter(p => p.gender === this.genderFilter);
+                    }
+                    if (this.searchQuery) {
+                        const q = this.searchQuery.toLowerCase();
+                        results = results.filter(p => 
+                            p.name.toLowerCase().includes(q) || 
+                            p.displayFamily.toLowerCase().includes(q) ||
+                            p.gregorianDate.includes(q) ||
+                            p.hijriDate.includes(q)
+                        );
+                    }
+                    return results;
+                },
+
+                getGregBirthdays(monthNum) {
+                    return this.data.filter(p => {
+                        const m = parseInt(p.gregorianDate.split('/')[1]);
+                        const matchesMonth = m === monthNum;
+                        const matchesGender = this.genderFilter === 'all' || p.gender === this.genderFilter;
+                        const matchesSearch = !this.searchQuery || p.name.includes(this.searchQuery) || p.displayFamily.includes(this.searchQuery);
+                        return matchesMonth && matchesGender && matchesSearch;
+                    }).sort((a,b) => parseInt(a.gregorianDate.split('/')[0]) - parseInt(b.gregorianDate.split('/')[0]));
+                },
+
+                getGregCount(monthNum) {
+                    return this.data.filter(p => parseInt(p.gregorianDate.split('/')[1]) === monthNum).length;
+                },
+
+                getHijriBirthdays(monthName) {
+                    return this.data.filter(p => {
+                        const matchesMonth = p.hijriDate.includes(monthName);
+                        const matchesGender = this.genderFilter === 'all' || p.gender === this.genderFilter;
+                        const matchesSearch = !this.searchQuery || p.name.includes(this.searchQuery) || p.displayFamily.includes(this.searchQuery);
+                        return matchesMonth && matchesGender && matchesSearch;
+                    }).sort((a,b) => {
+                        const dayA = parseInt(a.hijriDate.split(' ')[0]);
+                        const dayB = parseInt(b.hijriDate.split(' ')[0]);
+                        return dayA - dayB;
+                    });
+                },
+
+                getHijriCount(monthName) {
+                    return this.data.filter(p => p.hijriDate.includes(monthName)).length;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
